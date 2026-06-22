@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Fake Job Detection</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>Fake Job Detection</h1>
+        <p>AI based fraud job classification</p>
+    </header>
+
+    <div class="layout">
+
+        <div class="input-panel">
+
+            <h2>Job Description</h2>
+
+            <form method="POST" action="/predict">
+
+                <textarea name="jobdesc" placeholder="Paste job description here..." required></textarea>
+
+                <div class="btn-row">
+
+                    <button type="submit">Analyze Job</button>
+
+                    <button type="button" onclick="fillExample(1)">Example Real</button>
+
+                    <button type="button" onclick="fillExample(2)">Example Fake</button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <div class="result-panel">
+
+            <h2>Prediction</h2>
+
+            {% if prediction %}
+
+            <div class="result-box {% if 'FAKE' in prediction %}fake{% else %}real{% endif %}">
+
+                <h3>{{ prediction }}</h3>
+
+                <p>Fake Probability: {{ prob }}%</p>
+
+                <p>
+                    {% if prob < 30 %} Low Risk {% elif prob < 60 %} Moderate Risk {% else %} High Risk {% endif %} </p>
+
+                        <!-- 🔥 ADD GRAPH HERE -->
+                        <div class="chart-inside">
+                            <canvas id="probChart"></canvas>
+                        </div>
+
+            </div>
+
+            {% else %}
+            <p>No prediction yet</p>
+            {% endif %}
+
+        </div>
+
+
+
+        <div class="panel-box">
+
+            <h2>Model Performance</h2>
+
+            <div class="metrics-grid">
+
+                <div class="metric-card">
+                    <h3>Accuracy</h3>
+                    <p>{{ accuracy }}%</p>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Precision</h3>
+                    <p>{{ precision }}</p>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Recall</h3>
+                    <p>{{ recall }}</p>
+                </div>
+
+                <div class="metric-card">
+                    <h3>F1 Score</h3>
+                    <p>{{ f1 }}</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="panel-box">
+
+            <h2>Suspicious Keywords Detected</h2>
+
+            {% if keywords %}
+
+            <div class="keyword-container">
+
+                {% for word in keywords %}
+                <span class="keyword">{{ word }}</span>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <p class="no-keywords">No suspicious keywords detected.</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <script>
+
+            function fillExample(type) {
+
+                const textarea = document.querySelector("textarea");
+
+                if (type === 1) {
+                    textarea.value = "We are hiring a software engineer with experience in Python and REST APIs. Responsibilities include backend development and collaboration with cross-functional teams.";
+                }
+
+                if (type === 2) {
+                    textarea.value = "Earn $2000 per week working from home. No experience required. Pay a small registration fee to start immediately.";
+                }
+
+            }
+
+            const fakeProb = parseFloat("{{ prob|default(0) }}");
+            const realProb = 100 - fakeProb;
+
+            const ctx = document.getElementById("probChart");
+
+            if (ctx) {
+
+                new Chart(ctx, {
+
+                    type: "doughnut",
+
+                    data: {
+                        labels: ["Fake Jobs", "Real Jobs"],
+                        datasets: [{
+                            data: [fakeProb, realProb],
+
+                            backgroundColor: [
+                                "#ef4444",
+                                "#22c55e"
+                            ],
+
+                            borderColor: "#0f172a",
+                            borderWidth: 4,
+
+                            hoverOffset: 25
+                        }]
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        plugins: {
+
+                            legend: {
+                                position: "bottom",
+                                labels: {
+                                    color: "#ffffff",
+                                    font: {
+                                        size: 16,
+                                        weight: "600"
+                                    },
+                                    padding: 20
+                                }
+                            },
+
+                            tooltip: {
+                                backgroundColor: "#111827",
+                                titleColor: "#ffffff",
+                                bodyColor: "#e5e7eb"
+                            }
+
+                        },
+
+                        cutout: "65%",
+
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true
+                        }
+
+                    }
+
+                });
+
+            }
+
+        </script>
+
+</body>
+
+</html>

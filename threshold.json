@@ -1,0 +1,4 @@
+{
+  "fake_proba_threshold": 0.01,
+  "real_precision_at_threshold": 0.9993
+}
